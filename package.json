@@ -1,101 +1,112 @@
 {
-    "name": "@woby/toast",
-    "publishConfig": {
-        "access": "public"
-    },
-    "description": "Smoking hot woby Notifications. Lightweight, customizable and beautiful by default.",
-    "version": "2.4.13",
-    "license": "MIT",
-    "repository": "https://github.com/wobyjs/toast",
-    "keywords": [
-        "woby",
-        "notifications",
-        "toast",
-        "snackbar"
-    ],
-    "main": "./dist/index.cjs.js",
-    "module": "./dist/index.es.js",
-    "browser": "./dist/index.umd.js",
-    "types": "./dist/types/index.d.ts",
-    "scripts": {
-        "git": "git add . && git commit -m \"Bump version\" && git push",
-        "bump": "pnpm version patch",
-        "npmjs": "pnpm publish",
-        "release": "run-s -c git bump npmjs",
-        "//lib": "babel src/rodal.js --out-file lib/rodal.js && BABEL_MODULE=es babel src/rodal.js --out-file lib/rodal.esm.js && cp src/rodal.css lib",
-        "//test": "npm run lib",
-        "//release": "npm run build && npm run lib && npm publish",
-        "css:watch": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
-        "css11": "tailwindcss -i ./src/input.css -o ./dist/output.css",
-        "declaration": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap  --verbose",
-        "declaration:watch": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap --verbose --watch",
-        "watch": "run-p build:watch css:watch",
-        "build": "run-s build:vite declaration",
-        "build:web": "vite build --config=vite.config.web.ts --force --mode production",
-        "web": "vite preview --config=vite.config.web.ts --host",
-        "dev:only": "vite --config=vite.config.web.ts --force --mode dev --host",
-        "dev": "cd ./site && pnpm dev",
-        "build:vite": "vite build",
-        "build:watch": "vite build --watch",
-        "preview": "vite preview --host",
-        "size": "size-limit",
-        "icon": "node ./node_modules/svg2tsx/cli/index.js"
-    },
-    "files": [
-        "headless",
-        "dist",
-        "src"
-    ],
-    "husky": {
-        "hooks": {
-            "pre-commit": "prettier src --ignore-unknown --write"
-        }
-    },
-    "prettier": {
-        "printWidth": 80,
-        "semi": true,
-        "singleQuote": true,
-        "arrowParens": "always",
-        "trailingComma": "es5"
-    },
-    "size-limit": [
-        {
-            "path": "dist/index.js",
-            "limit": "5.5 KB"
-        },
-        {
-            "path": "dist/index.mjs",
-            "limit": "5 KB"
-        },
-        {
-            "path": "headless/index.js",
-            "limit": "2 KB"
-        },
-        {
-            "path": "headless/index.mjs",
-            "limit": "2 KB"
-        }
-    ],
-    "devDependencies": {
-        "@size-limit/preset-small-lib": "^11.1.6",
-        "@tailwindcss/typography": "^0.5.16",
-        "@tailwindcss/vite": "^4.0.6",
-        "csstype": "^3.1.3",
-        "esbuild-svgr-plugin": "^0.2.0",
-        "glob": "^11.0.1",
-        "size-limit": "^11.1.6",
-        "svg2tsx": "link:..\\..\\svg2tsx",
-        "tailwindcss": "^4.0.17",
-        "vite": "^6.1.0",
-        "vite-plugin-svgr": "^4.3.0",
-        "yargs": "^17.7.2"
-    },
-    "dependencies": {
-        "goober": "^2.1.16",
-        "typescript": "5.7.3"
-    },
-    "peerDependencies": {
-        "@woby/styled": "workspace:../styled",
-        "woby": "workspace:../woby"
+  "name": "@woby/toast",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Smoking hot woby Notifications. Lightweight, customizable and beautiful by default.",
+  "version": "2.4.13",
+  "license": "MIT",
+  "repository": "https://github.com/wobyjs/toast",
+  "keywords": [
+    "woby",
+    "notifications",
+    "toast",
+    "snackbar"
+  ],
+  "main": "./dist/index.cjs.js",
+  "module": "./dist/index.es.js",
+  "browser": "./dist/index.umd.js",
+  "types": "./dist/types/index.d.ts",
+  "scripts": {
+    "git": "git add . && git commit -m \"Bump version\" && git push",
+    "bump": "pnpm version patch",
+    "npmjs": "pnpm publish",
+    "release": "run-s -c git bump npmjs",
+    "//lib": "babel src/rodal.js --out-file lib/rodal.js && BABEL_MODULE=es babel src/rodal.js --out-file lib/rodal.esm.js && cp src/rodal.css lib",
+    "//test": "npm run lib",
+    "//release": "npm run build && npm run lib && npm publish",
+    "css:watch": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "css11": "tailwindcss -i ./src/input.css -o ./dist/output.css",
+    "declaration": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap  --verbose",
+    "declaration:watch": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap --verbose --watch",
+    "watch": "run-p build:watch css:watch",
+    "build": "run-s build:vite declaration",
+    "build:web": "vite build --config=vite.config.web.ts --force --mode production",
+    "web": "vite preview --config=vite.config.web.ts --host",
+    "dev:only": "vite --config=vite.config.web.ts --force --mode dev --host",
+    "dev": "cd ./site && pnpm dev",
+    "build:vite": "vite build",
+    "build:watch": "vite build --watch",
+    "preview": "vite preview --host",
+    "size": "size-limit",
+    "icon": "node ./node_modules/svg2tsx/cli/index.js",
+    "commit": "cz",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "release:automatic": "semantic-release --extends ../semantic-release.config.js",
+    "commit:help": "echo 'Usage: pnpm run commit' && echo 'This will start the commitizen wizard to create a conventional commit.' && echo 'Follow the prompts to enter commit type, scope, and message.'"
+  },
+  "files": [
+    "headless",
+    "dist",
+    "src"
+  ],
+  "husky": {
+    "hooks": {
+      "pre-commit": "prettier src --ignore-unknown --write"
     }
+  },
+  "prettier": {
+    "printWidth": 80,
+    "semi": true,
+    "singleQuote": true,
+    "arrowParens": "always",
+    "trailingComma": "es5"
+  },
+  "size-limit": [
+    {
+      "path": "dist/index.js",
+      "limit": "5.5 KB"
+    },
+    {
+      "path": "dist/index.mjs",
+      "limit": "5 KB"
+    },
+    {
+      "path": "headless/index.js",
+      "limit": "2 KB"
+    },
+    {
+      "path": "headless/index.mjs",
+      "limit": "2 KB"
+    }
+  ],
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "^11.1.6",
+    "@tailwindcss/typography": "^0.5.16",
+    "@tailwindcss/vite": "^4.0.6",
+    "csstype": "^3.1.3",
+    "esbuild-svgr-plugin": "^0.2.0",
+    "glob": "^11.0.1",
+    "size-limit": "^11.1.6",
+    "svg2tsx": "link:..\\..\\svg2tsx",
+    "tailwindcss": "^4.0.17",
+    "vite": "^6.1.0",
+    "vite-plugin-svgr": "^4.3.0",
+    "yargs": "^17.7.2"
+  },
+  "dependencies": {
+    "goober": "^2.1.16",
+    "typescript": "5.7.3"
+  },
+  "peerDependencies": {
+    "@woby/styled": "workspace:../styled",
+    "woby": "workspace:../woby"
+  },
+  "pnpm": {
+    "overrides": {
+      "woby": "workspace:../woby",
+      "@woby/styled": "workspace:../styled",
+      "@woby/use": "workspace:../use"
+    }
+  }
 }
