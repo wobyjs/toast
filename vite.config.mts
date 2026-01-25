@@ -17,7 +17,7 @@ const config = defineConfig({
         },
         sourcemap: true,
         rollupOptions: {
-            external: ['woby', 'woby/jsx-runtime', 'oby', '@woby/styled', '@woby/router'],
+            external: ['woby', 'woby/jsx-runtime', 'oby', /^@woby\/(.*)/],
             output: {
                 globals: {
                     'woby': 'woby',
