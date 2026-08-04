@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "ignoreDeprecations": "6.0",
         "declaration": true,
         "allowJs": false,
         "allowSyntheticDefaultImports": true,
@@ -8,7 +9,7 @@
         "alwaysStrict": true,
         "declarationDir": "./dist/types",
         "disableSizeLimit": true,
-        "esModuleInterop": false,
+        // "esModuleInterop": false,
         "forceConsistentCasingInFileNames": true,
         // "importsNotUsedAsValues": "error",
         "inlineSourceMap": false,
@@ -22,7 +23,7 @@
             "WebWorker"
         ],
         "module": "esnext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "newLine": "lf",
         "noEmitOnError": false,
         "noImplicitThis": true,
@@ -44,7 +45,6 @@
         "useUnknownInCatchVariables": true,
         "noImplicitAny": false,
         "noUncheckedIndexedAccess": false,
-        "baseUrl": ".",
         "typeRoots": [
             "types"
         ],
@@ -55,7 +55,12 @@
         "node_modules",
         "vite.*.*ts",
         "dist*",
-        "test/**"
+        "test/**",
+        "test.tsx",
+        "test.components.tsx",
+        "test.browser.tsx",
+        "test.ssr.tsx",
+        "test.html"
     ],
     // see https://www.typescriptlang.org/tsconfig to better understand tsconfigs
     "include": [

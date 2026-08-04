@@ -3,6 +3,7 @@ import path from 'path'
 // import dts from 'vite-plugin-dts'
 
 const config = defineConfig({
+    server: { port: 5175 },
     build: {
         minify: false,
         lib: {
@@ -26,6 +27,8 @@ const config = defineConfig({
             'woby/jsx-dev-runtime': process.argv.includes('dev') ? path.resolve('../../woby/src/jsx/runtime') : 'woby',
             'woby/jsx-runtime': process.argv.includes('dev') ? path.resolve('../../woby/src/jsx/runtime') : 'woby',
             'woby': process.argv.includes('dev') ? path.resolve('../../woby/src') : 'woby',
+            '@woby/toast': path.resolve(__dirname, '..', 'src'),
+            '@woby/styled': path.resolve('../../styled/src'),
         },
     },
 })

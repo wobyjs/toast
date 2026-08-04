@@ -37,7 +37,7 @@ export type IconThemes = Partial<{
 }>
 
 export const ToastIcon = ({ toast }: { toast: ObservableMaybe<Toast> }) => {
-    const { icon, type, iconTheme } = $$(toast)
+    const { icon, iconTheme } = $$(toast)
     if (icon !== undefined) {
         if (typeof icon === 'string') {
             return <AnimatedIconWrapper>{icon}</AnimatedIconWrapper>
@@ -46,20 +46,21 @@ export const ToastIcon = ({ toast }: { toast: ObservableMaybe<Toast> }) => {
         }
     }
 
-    if (type === 'blank') {
-        return null
-    }
+    return useMemo(() => {
+        const type = $$($$(toast).type)
+        if (type === 'blank') return null
 
-    return useMemo(() => <IndicatorWrapper>
-        <LoaderIcon /* {...iconTheme} */ />
-        {() => type !== 'loading' && (
-            <StatusWrapper>
-                {() => type === 'error' ? (
-                    <ErrorIcon /* {...iconTheme} */ />
-                ) : (
-                    <CheckmarkIcon /* {...iconTheme} */ />
-                )}
-            </StatusWrapper>
-        )}
-    </IndicatorWrapper>)
+        return <IndicatorWrapper>
+            <LoaderIcon /* {...iconTheme} */ />
+            {() => type !== 'loading' && (
+                <StatusWrapper>
+                    {() => type === 'error' ? (
+                        <ErrorIcon /* {...iconTheme} */ />
+                    ) : (
+                        <CheckmarkIcon /* {...iconTheme} */ />
+                    )}
+                </StatusWrapper>
+            )}
+        </IndicatorWrapper>
+    })
 }

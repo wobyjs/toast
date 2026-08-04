@@ -1,4 +1,5 @@
-import { $, $$, useEffect, CSSProperties, Observable, useMemo, Child, ObservableMaybe, type JSX } from 'woby'
+/** @jsxImportSource woby */
+import { $, $$, useEffect, CSSProperties, Observable, Child, ObservableMaybe, defaults, customElement, ElementAttributes, type JSX } from 'woby'
 
 import {
     resolveValue,
@@ -37,7 +38,7 @@ const ToastWrapper = ({ toast, className, style, onHeightUpdate, children, }: To
     </div>
 }
 
-const getPositionStyle = (position: ObservableMaybe<ToastPosition>, offset: Observable<number>) => useMemo<CSSProperties>(() => {
+const getPositionStyle = (position: ObservableMaybe<ToastPosition>, offset: number): CSSProperties => {
     const top = $$(position).includes('top')
     const verticalStyle: CSSProperties = top ? { top: 0 } : { bottom: 0 }
     const horizontalStyle: CSSProperties = $$(position).includes('center') ? { justifyContent: 'center', }
@@ -51,11 +52,11 @@ const getPositionStyle = (position: ObservableMaybe<ToastPosition>, offset: Obse
         transition: prefersReducedMotion()
             ? undefined
             : `all 230ms cubic-bezier(.21,1.02,.73,1)`,
-        transform: `translateY(${$$(offset) * (top ? 1 : -1)}px)`,
+        transform: `translateY(${offset * (top ? 1 : -1)}px)`,
         ...verticalStyle,
         ...horizontalStyle,
     }
-})
+}
 
 const activeClass = `
   z-index: 9999;
@@ -67,42 +68,13 @@ const activeClass = `
 const DEFAULT_OFFSET = 16
 
 export const Toaster = ({ reverseOrder, position = $('top-center'), toastOptions, gutter, children, containerStyle, containerClassName }: ToasterProps) => {
-    const { toasts, handlers } = useToaster(toastOptions)
+    const { toasts, tick, handlers } = useToaster(toastOptions)
     const { calculateOffset, updateHeight } = handlers
     const cont = $<HTMLDivElement>()
-    const ids = {} as Record<string, () => void>
-    // const ids = new Map<Toast, Child>()
 
-    handlers.onAdded.push(t => {
-        // const toastPosition: Observable<ToastPosition> = (isObservable(t.position) ? t.position : $(t.position) || isObservable(position) ? position : $(position)) as any
-        const toastPosition = t.position || position
-        const offset = calculateOffset(t, {
-            reverseOrder: $$(reverseOrder),
-            gutter: $$(gutter),
-            defaultPosition: $$(position),
-        })
-
-        const positionStyle = getPositionStyle(toastPosition, offset)
-
-        ids[t.id] = append(<ToastWrapper
-            toast={t}
-            onHeightUpdate={updateHeight}
-            /** @ts-ignore */
-            class={() => $$(t.visible) ? activeClass : ''}
-            style={positionStyle}
-        >
-            {/** @ts-ignore */}
-            {t.type === 'custom' ? resolveValue(t.message, t) : children ? children(t) : <ToastBar toast={t} position={toastPosition} />}
-        </ToastWrapper>, cont)
-    })
-    handlers.onRemoved.push(t => {
-        if (!ids[t.id]) return
-        ids[t.id]()
-
-        delete t.id
-    })
-
-    // handlers.onRemoved.push(t => ids.delete(t))
+    // Read tick to trigger component re-renders on toast add/remove,
+    // which keeps the auto-dismiss useEffect running
+    tick()
 
     return <div ref={cont}
         style={{
@@ -119,32 +91,59 @@ export const Toaster = ({ reverseOrder, position = $('top-center'), toastOptions
         onPointerEnter={handlers.startPause}
         onPointerLeave={handlers.endPause}
     >
-        {/* {() => $$(toasts).map((t) => {
-            if (ids.get(t)) {
-                console.log('from cache')
-                return ids.get(t)
-            }
-
-            const toastPosition = t.position || position
-            const offset = handlers.calculateOffset(t, {
-                reverseOrder: $$(reverseOrder),
-                gutter: $$(gutter),
-                defaultPosition: $$(position),
+        {() => {
+            const currentToasts = toasts()
+            return currentToasts.map((t) => {
+                const toastPosition = t.position || position
+                const offset = handlers.calculateOffset(t, {
+                    reverseOrder: $$(reverseOrder),
+                    gutter: $$(gutter),
+                    defaultPosition: $$(position),
+                })
+                const positionStyle = getPositionStyle($$(toastPosition), offset)
+                return <ToastWrapper
+                    toast={t}
+                    onHeightUpdate={handlers.updateHeight}
+                    className={() => $$(t.visible) ? activeClass : ''}
+                    style={positionStyle}
+                >
+                    {/* @ts-ignore */}
+                    {t.type === 'custom' ? resolveValue($$(t.message), t) : children ? children(t) : <ToastBar toast={t} position={toastPosition} />}
+                </ToastWrapper>
             })
-
-            const positionStyle = getPositionStyle($$(toastPosition), offset)
-
-            const r = <ToastWrapper
-                toast={t}
-                onHeightUpdate={handlers.updateHeight}
-                class={() => $$(t.visible) ? activeClass : ''}
-                style={positionStyle}
-            >
-                {t.type === 'custom' ? resolveValue(t.message, t) : children ? children(t) : <ToastBar toast={t} position={toastPosition} />}
-            </ToastWrapper>
-
-            ids.set(t, r)
-            return r
-        })} */}
+        }}
     </div>
+}
+
+// ── CustomElement wrapper ──
+
+const ToasterDefaults = () => ({
+    position: $('top-center') as Observable<ToastPosition>,
+    reverseOrder: $(false),
+    gutter: $(8),
+    containerClassName: $(''),
+})
+
+const ToasterCustomElement = defaults(ToasterDefaults, (props: Omit<ToasterProps, 'children'>) => {
+    const { position, reverseOrder, gutter, containerClassName, toastOptions, containerStyle } = props
+    return (
+        <Toaster
+            position={position}
+            reverseOrder={reverseOrder}
+            gutter={gutter}
+            containerClassName={containerClassName}
+            toastOptions={toastOptions ? $$(toastOptions) : undefined}
+            containerStyle={containerStyle ? $$(containerStyle) : undefined}
+        />
+    )
+})
+
+customElement('woby-toaster', ToasterCustomElement)
+
+declare module 'woby' {
+    namespace JSX {
+        interface IntrinsicElements {
+            'woby-toaster': ElementAttributes<typeof ToasterCustomElement>
+        }
+    }
 }

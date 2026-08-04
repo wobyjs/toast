@@ -1,9 +1,9 @@
 import * as React from 'woby'
 import { Toaster } from '../../src'
 // import { NextSeo } from 'next-seo'
-import { Navigate } from '@woby/router'
+import { Navigate } from '@woby/simple-router'
 import { Footer } from './sections/footer'
-import Logo from '../assets/dist/logo-small'
+import Logo from '../assets/dist/assets/LogoSmall'
 
 const TableItem = ({ children, href }: { href: React.ObservableMaybe<string>, children?: JSX.Children }) => (
     console.log('TableItem')

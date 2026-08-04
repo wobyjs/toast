@@ -1,5 +1,5 @@
 import { } from 'woby'
-import { Navigate } from '@woby/router'
+import { Navigate } from '@woby/simple-router'
 
 export function Footer({ noBadge }: { noBadge?: boolean }) {
     console.log('Footer')

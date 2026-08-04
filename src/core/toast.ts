@@ -7,7 +7,7 @@ import {
     resolveValue,
 } from './types'
 import { genId } from './utils'
-import { useStore } from './store'
+import { useStore, defaultTimeouts } from './store'
 import { Child, Observable, ObservableMaybe } from 'woby'
 import { $, $$ } from 'woby'
 
@@ -17,21 +17,25 @@ type Message = Child | ((t: Toast) => Child) // ValueOrFunction<Child, Toast>
 
 type ToastHandler = (message: ObservableMaybe<Message | Toast | ((t: any) => Child)>, options?: ToastOptions) => string
 
-const createToast = (message: ObservableMaybe<Message | Toast | ((t: any) => Child)>, type: ObservableMaybe<ToastType> = $('blank'), opts?: ToastOptions): Toast => ({
-    createdAt: $(Date.now()),
-    height: $(),
-    visible: $(true),
-    type,
-    ariaProps: {
-        role: 'status',
-        'aria-live': 'polite',
-    },
-    //@ts-ignore
-    message, //: isObservable(message) ? message : $(message),
-    pauseDuration: $(1000), //5000000),
-    ...opts,
-    id: opts?.id || genId(),
-})
+const createToast = (message: ObservableMaybe<Message | Toast | ((t: any) => Child)>, type: ObservableMaybe<ToastType> = $('blank'), opts?: ToastOptions): Toast => {
+    const resolvedType = $$(type) || 'blank'
+    return {
+        createdAt: $(Date.now()),
+        height: $(),
+        visible: $(true),
+        type: $(type) as unknown as ObservableMaybe<ToastType>,
+        ariaProps: {
+            role: 'status',
+            'aria-live': 'polite',
+        },
+        //@ts-ignore
+        message: $(message),
+        pauseDuration: $(0),
+        duration: $(defaultTimeouts[resolvedType]),
+        ...opts,
+        id: opts?.id || genId(),
+    }
+}
 
 const createHandler = (type?: ToastType): ToastHandler => (message, options) => {
     if (options?.id) {
@@ -40,6 +44,8 @@ const createHandler = (type?: ToastType): ToastHandler => (message, options) => 
             r.createdAt(Date.now())
             r.message(resolveValue(message, r))
             r.visible(true)
+            if (type) (r.type as Observable<ToastType>)(type)
+            toasts([...toasts()])
             return r.id
         }
     }

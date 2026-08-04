@@ -44,8 +44,9 @@ export const useStore = (toastOptions: DefaultToastOptions = {}) => {
 
     const addOrUpdate = (toast: Toast) => {
         const idx = toasts().findIndex((t) => t.id === toast.id)
-        if (idx >= 0)
+        if (idx >= 0) {
             return toasts()[idx]
+        }
 
         toasts([toast, ...toasts()].slice(0, TOAST_LIMIT)); onAdded.forEach(f => f(toast))
         return toasts()[0]
@@ -96,22 +97,10 @@ export const useStore = (toastOptions: DefaultToastOptions = {}) => {
         })))
     }
 
-    const mergedToasts = toasts().map((t) => ({
-        ...toastOptions,
-        ...$$(toastOptions[$$(t.type)]),
-        ...t,
-        duration: useMemo(() =>
-            $$(t.duration) ||
-            $$(toastOptions[$$(t.type)]?.duration) ||
-            $$(toastOptions?.duration) ||
-            $$(defaultTimeouts[$$(t.type)])),
-        style: useMemo(() => ({
-            ...$$(toastOptions.style),
-            ...$$(toastOptions[$$(t.type)]?.style),
-            ...$$(t.style),
-        })),
-    }))
-    toasts(mergedToasts)
+    // NOTE: mergedToasts was removed because it caused an infinite reactive loop:
+    // useStore → toasts(mergedToasts) → re-render → useStore → toasts(mergedToasts) → ...
+    // Woby would break the cycle, but then addOrUpdate updates would never propagate.
+    // Defaults are handled by individual components (ToastBar, use-toaster) directly.
     return {
         toasts,
         pausedAt,

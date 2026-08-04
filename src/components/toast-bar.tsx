@@ -1,4 +1,5 @@
-import React, { $, $$, Child, useMemo, type JSX } from 'woby'
+/** @jsxImportSource woby */
+import { $, $$, Child, useMemo, type JSX } from 'woby'
 import { tw, keyframes } from '@woby/styled'
 
 import { Toast, ToastPosition, resolveValue } from '../core/types'
@@ -52,21 +53,24 @@ const getAnimationStyle = (
 }
 
 export const ToastBar = ({ toast, position, style, children }: ToastBarProps) => {
-    const animationStyle = useMemo(() => {
-        const aniStyle = $$($$(toast).height)
+    const animationStyle = () => {
+        const t = $$(toast)
+        const hasHeight = $$(t.height)
+
+        const aniStyle = hasHeight
             ? getAnimationStyle(
-                $$($$(toast).position) || $$(position) || 'top-center',
-                $$($$(toast).visible)
+                $$(t.position) || $$(position) || 'top-center',
+                $$(t.visible)
             )
             : { opacity: 0 }
 
-        return { ...aniStyle, ...$$(style), ...$$($$(toast).style) }
-    })
+        return { ...aniStyle, ...$$(style), ...$$(t.style) }
+    }
 
-    const icon = <ToastIcon toast={toast} />
-    const message = <Message {...$$(toast).ariaProps}>
+    const icon = () => <ToastIcon toast={toast} />
+    const message = () => <Message {...$$(toast).ariaProps}>
         {/** @ts-ignore */}
-        {resolveValue($$(toast).message, $$(toast))}
+        {resolveValue($$($$(toast).message), $$(toast))}
         {/* {$$(toast).message} */}
     </Message>
 
@@ -75,10 +79,10 @@ export const ToastBar = ({ toast, position, style, children }: ToastBarProps) =>
         style={animationStyle}
     >
         {() => typeof children === 'function' ? (
-            children({ icon, message, })) : (
+            children({ icon: icon(), message: message(), })) : (
             <>
-                {icon}
-                {message}
+                {icon()}
+                {message()}
             </>
         )}
     </ToastBarBase>

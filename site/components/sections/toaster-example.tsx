@@ -1,6 +1,6 @@
 import { ObservableMaybe, $, $$, Observable } from 'woby'
 import toast, { ToastPosition } from '../../../src'
-import Arrow from '../../assets/dist/arrow'
+import Arrow from '../../assets/dist/assets/Arrow'
 import { Code } from '../code'
 
 import { EmojiButton } from '../emoji-button'
